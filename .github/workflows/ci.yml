@@ -29,4 +29,4 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
       - name: Статичний аналіз безпеки (Brakeman)
-        run: bin/brakeman --no-pager
+        run: bundle exec brakeman --no-pager --quiet
