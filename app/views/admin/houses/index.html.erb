@@ -1,0 +1,20 @@
+<%# Власний код: каталог будинків у службовій панелі — фото, місця, ціни, посилання iCal (FR-2) %>
+<% content_for :title, "Будинки" %>
+<div class="page-head">
+  <h1>Будинки</h1>
+  <%= link_to "+ Додати будинок", new_admin_house_path, class: "btn btn-accent" %>
+</div>
+<table class="table card">
+  <tr><th></th><th>Будинок</th><th>Місць</th><th>Ціна за ніч</th><th>Фото</th><th>Посилання iCal для Booking.com</th><th></th></tr>
+  <% @houses.each do |h| %>
+    <tr>
+      <td class="thumb-cell"><%= house_cover(h, css: "thumb") %></td>
+      <td><b><%= h.name %></b> <% unless h.published %><span class="badge st-cancel">приховано</span><% end %><br><small><%= h.short %></small></td>
+      <td><%= h.capacity %></td>
+      <td><%= money(h.price_per_night) %></td>
+      <td><%= h.photos.size %></td>
+      <td><code class="ical"><%= calendar_house_url(h, token: h.ical_token, format: :ics) %></code></td>
+      <td><%= link_to "Редагувати", edit_admin_house_path(h), class: "btn btn-light btn-sm" %></td>
+    </tr>
+  <% end %>
+</table>

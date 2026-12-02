@@ -1,0 +1,14 @@
+<%# Власний код: форма додаткової послуги (FR-2) %>
+<%= render "shared/errors", record: service %>
+<%= form_with model: [:admin, service], class: "form" do |f| %>
+  <label>Назва <%= f.text_field :name, required: true %></label>
+  <label>Опис <%= f.text_area :description, rows: 3 %></label>
+  <div class="row3">
+    <label>Ціна, грн <%= f.number_field :price, min: 1, step: 1 %></label>
+    <label>Одиниця <%= f.select :unit, Service::UNITS %></label>
+    <label>Порядок <%= f.number_field :position, min: 0 %></label>
+  </div>
+  <label class="inline"><%= f.check_box :active %> Доступна для бронювання</label>
+  <%= f.submit "Зберегти", class: "btn btn-primary" %>
+  <%= link_to "Скасувати", admin_services_path, class: "btn btn-light" %>
+<% end %>

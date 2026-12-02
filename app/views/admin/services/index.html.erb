@@ -1,0 +1,18 @@
+<%# Власний код: каталог додаткових послуг у службовій панелі (FR-2) %>
+<% content_for :title, "Послуги" %>
+<div class="page-head">
+  <h1>Додаткові послуги</h1>
+  <%= link_to "+ Додати послугу", new_admin_service_path, class: "btn btn-accent" %>
+</div>
+<table class="table card">
+  <tr><th>Послуга</th><th>Ціна</th><th>Одиниця</th><th>Статус</th><th></th></tr>
+  <% @services.each do |s| %>
+    <tr>
+      <td><b><%= s.name %></b><br><small><%= s.description %></small></td>
+      <td><%= money(s.price) %></td>
+      <td><%= s.unit %></td>
+      <td><%= s.active ? "доступна" : "прихована" %></td>
+      <td><%= link_to "Редагувати", edit_admin_service_path(s), class: "btn btn-light btn-sm" %></td>
+    </tr>
+  <% end %>
+</table>

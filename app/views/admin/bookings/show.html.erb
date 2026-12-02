@@ -1,0 +1,68 @@
+<%# Власний код: картка бронювання — склад, зміна статусу з історією, облік оплат (FR-8, FR-9) %>
+<% content_for :title, "Бронювання №#{@booking.id}" %>
+<div class="page-head">
+  <h1>Бронювання №<%= @booking.id %> <%= status_badge(@booking.status) %></h1>
+  <%= link_to "← До списку", admin_bookings_path, class: "btn btn-light" %>
+</div>
+<div class="cols">
+  <section class="card">
+    <h3>Дані бронювання</h3>
+    <table class="details">
+      <tr><th>Будинок</th><td><%= @booking.house.name %></td></tr>
+      <tr><th>Дати</th><td><%= ua_date(@booking.check_in) %> — <%= ua_date(@booking.check_out) %> (<%= nights_word(@booking.nights) %>)</td></tr>
+      <tr><th>Гість</th><td><%= @booking.guest_name %>, <%= @booking.phone %> <%= @booking.email %></td></tr>
+      <tr><th>Обліковий запис</th><td><%= @booking.user ? @booking.user.email : "без реєстрації" %></td></tr>
+      <tr><th>Гостей</th><td><%= @booking.guests %> з <%= @booking.house.capacity %></td></tr>
+      <tr><th>Прибуття</th><td><%= @booking.arrival %><%= ", о #{@booking.arrival_time}" if @booking.arrival_time.present? %></td></tr>
+      <tr><th>Послуги</th><td><%= @booking.booking_services.map { |bs| "#{bs.service.name} × #{bs.quantity}" }.join(", ").presence || "—" %></td></tr>
+      <tr><th>Оплата</th><td><%= @booking.payment_method %></td></tr>
+      <tr><th>Джерело</th><td><%= @booking.source %></td></tr>
+      <tr><th>Створено</th><td><%= l(@booking.created_at, format: :default) %></td></tr>
+    </table>
+
+    <h3>Статус і вартість</h3>
+    <%= render "shared/errors", record: @booking %>
+    <%= form_with model: @booking, url: admin_booking_path(@booking), class: "form" do |f| %>
+      <div class="row2">
+        <label>Статус <%= f.select :status, [@booking.status_in_database || @booking.status] + @booking.next_statuses %></label>
+        <label>Вартість, грн <%= f.number_field :total, value: f.object.total&.to_i, min: 0, step: 1 %></label>
+      </div>
+      <label>Коментар <%= f.text_area :comment, rows: 2 %></label>
+      <%= f.submit "Зберегти", class: "btn btn-primary" %>
+    <% end %>
+
+    <h3>Історія статусів</h3>
+    <ul class="plain history">
+      <% @booking.status_changes.each do |c| %>
+        <li><span class="muted small"><%= l(c.created_at, format: :short) %></span>
+            <%= c.from_status ? "#{c.from_status} → #{c.to_status}" : "створено зі статусом «#{c.to_status}»" %>
+            <small class="muted"><%= c.user ? "(#{c.user.name})" : "(система)" %></small></li>
+      <% end %>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h3>Оплати</h3>
+    <table class="table">
+      <tr><th>Дата</th><th>Тип</th><th>Спосіб</th><th>Сума</th></tr>
+      <% @booking.payments.each do |p| %>
+        <tr><td><%= l(p.paid_on) %></td><td><%= p.kind %></td><td><%= p.pay_method %><%= " •••• #{p.card_last4}" if p.card_last4 %></td><td><%= money(p.amount) %></td></tr>
+      <% end %>
+      <tr class="sum"><td colspan="3">Сплачено</td><td><%= money(@booking.paid) %></td></tr>
+      <tr class="sum"><td colspan="3">Залишок до сплати</td><td><b><%= money(@booking.due) %></b></td></tr>
+    </table>
+    <% if @booking.due.positive? && @booking.status != "Скасовано" %>
+      <%= form_with model: @payment, url: admin_booking_payments_path(@booking), class: "form" do |f| %>
+        <div class="row2">
+          <label>Сума <%= f.number_field :amount, min: 1, max: @booking.due.to_i, step: 1, required: true %></label>
+          <label>Дата <%= f.date_field :paid_on %></label>
+        </div>
+        <div class="row2">
+          <label>Тип <%= f.select :kind, Payment::KINDS %></label>
+          <label>Спосіб <%= f.select :pay_method, Payment::METHODS %></label>
+        </div>
+        <%= f.submit "Записати оплату", class: "btn btn-accent" %>
+      <% end %>
+    <% end %>
+  </section>
+</div>

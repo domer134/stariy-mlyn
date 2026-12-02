@@ -1,0 +1,102 @@
+<%# Власний код: сторінка будинку — фото, характеристики, календар, відгуки та бронювання з послугами й трансфером (FR-3..FR-5, FR-7, FR-8) %>
+<% content_for :title, @house.name %>
+<div class="crumbs"><%= link_to "Головна", root_path %> › <%= link_to "Будинки", houses_path %> › <%= @house.name %></div>
+
+<div class="house-page">
+  <div>
+    <% if @house.photos.attached? %>
+      <div class="gallery">
+        <% @house.photos.each_with_index do |photo, i| %>
+          <%= image_tag photo, class: (i.zero? ? "gallery-main" : "gallery-thumb"), alt: "#{@house.name}, фото #{i + 1}" %>
+        <% end %>
+      </div>
+    <% else %>
+      <%= house_picture(@house, css: "house-picture big") %>
+    <% end %>
+    <h1><%= @house.name %></h1>
+    <% if (rating = @house.average_rating) %>
+      <div class="rating-line"><%= stars(rating) %> <b><%= rating %></b> з 5 · відгуків: <%= @reviews.size %></div>
+    <% end %>
+    <p class="lead"><%= @house.short %></p>
+    <div class="house-facts big">
+      <span>до <b><%= @house.capacity %></b> гостей</span>
+      <span><b><%= @house.bedrooms %></b> спальні</span>
+      <% if @house.area %><span><b><%= @house.area %></b> м²</span><% end %>
+      <span><b><%= money(@house.price_per_night) %></b> за ніч</span>
+    </div>
+    <%= simple_format(@house.description) %>
+    <% if @house.amenity_list.any? %>
+      <h3>Зручності</h3>
+      <ul class="amenities"><% @house.amenity_list.each do |a| %><li><%= a %></li><% end %></ul>
+    <% end %>
+
+    <h3>Відгуки гостей</h3>
+    <% if @reviews.empty? %>
+      <p class="muted">Відгуків ще немає. Відгук можна залишити в особистому кабінеті після проживання.</p>
+    <% else %>
+      <% @reviews.each do |review| %>
+        <div class="review">
+          <div><%= stars(review.rating) %> <b><%= review.user.name %></b> <span class="muted small"><%= l(review.created_at.to_date, format: :long) %></span></div>
+          <p><%= review.body %></p>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <aside class="booking-box">
+    <%= render "shared/calendar", house: @house, month: @month, busy: @busy %>
+
+    <h3>Бронювання</h3>
+    <%= render "shared/errors", record: @booking %>
+    <%= form_with model: @booking, url: bookings_path, class: "form",
+                  data: { controller: "booking-total", booking_total_price_value: @house.price_per_night.to_i,
+                          booking_total_arrivals_value: Booking::ARRIVALS.to_json } do |f| %>
+      <%= f.hidden_field :house_id %>
+      <div class="row2">
+        <label>Заїзд <%= f.date_field :check_in, min: Date.current, required: true, data: { booking_total_target: "checkIn", action: "booking-total#update" } %></label>
+        <label>Виїзд <%= f.date_field :check_out, min: Date.current + 1, required: true, data: { booking_total_target: "checkOut", action: "booking-total#update" } %></label>
+      </div>
+      <label>Кількість гостей <%= f.number_field :guests, min: 1, max: @house.capacity %></label>
+
+      <fieldset class="services-pick">
+        <legend>Додаткові послуги</legend>
+        <% @services.each do |service| %>
+          <% chosen = @booking.booking_services.find { |bs| bs.service_id == service.id }&.quantity %>
+          <label class="service-row">
+            <span><%= service.name %> <small class="muted"><%= money(service.price) %> <%= service.unit %></small></span>
+            <%= number_field_tag "services[#{service.id}]", chosen || 0, min: 0, max: BookingService::MAX_QUANTITY,
+                                 class: "qty", data: { booking_total_target: "service", price: service.price.to_i, action: "booking-total#update" } %>
+          </label>
+        <% end %>
+      </fieldset>
+
+      <label>Як дістанетесь до садиби
+        <%= f.select :arrival, Booking::ARRIVALS.map { |name, cost| [cost.zero? ? name : "#{name} — #{money(cost)}", name] }, {},
+                     data: { booking_total_target: "arrival", action: "booking-total#update" } %>
+      </label>
+      <label>Час прибуття (для трансферу) <%= f.time_field :arrival_time %></label>
+
+      <div class="radio-group">
+        <span>Оплата:</span>
+        <% Booking::PAYMENT_METHODS.each do |m| %>
+          <label class="inline"><%= f.radio_button :payment_method, m %> <%= m == "На місці" ? "на місці" : "передоплата 30 % карткою онлайн" %></label>
+        <% end %>
+      </div>
+
+      <div class="price-box" data-booking-total-target="summary">
+        <% if @booking.nights.positive? %>
+          Проживання: <%= nights_word(@booking.nights) %> × <%= money(@house.price_per_night) %> = <b><%= money(@house.price_for(@booking.nights)) %></b>
+        <% else %>
+          Оберіть дати, щоб побачити вартість.
+        <% end %>
+      </div>
+
+      <label>Ваше ім'я <%= f.text_field :guest_name, required: true %></label>
+      <label>Телефон <%= f.telephone_field :phone, placeholder: "+380XXXXXXXXX", required: true %></label>
+      <label>Email (необов'язково) <%= f.email_field :email %></label>
+      <label>Коментар <%= f.text_area :comment, rows: 2 %></label>
+      <%= f.submit "Забронювати", class: "btn btn-accent wide" %>
+      <p class="muted small">Реєстрація не потрібна. Менеджер підтвердить бронювання телефоном.</p>
+    <% end %>
+  </aside>
+</div>

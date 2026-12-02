@@ -1,0 +1,13 @@
+# Власний код: опис сервісу для платформи Render (Blueprint)
+services:
+  - type: web
+    name: stariy-mlyn
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /up
+    envVars:
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: RAILS_LOG_LEVEL
+        value: info

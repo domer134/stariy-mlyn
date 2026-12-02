@@ -1,0 +1,42 @@
+<%# Власний код: сторінка бронювання — склад і вартість, трансфер, оплата, відгук (FR-4, FR-5, FR-7, FR-8) %>
+<% content_for :title, "Бронювання №#{@booking.id}" %>
+<div class="card narrow">
+  <h1>Бронювання №<%= @booking.id %> <%= status_badge(@booking.status) %></h1>
+  <table class="details">
+    <tr><th>Будинок</th><td><%= link_to @booking.house.name, house_path(@booking.house) %></td></tr>
+    <tr><th>Дати</th><td><%= ua_date(@booking.check_in) %> — <%= ua_date(@booking.check_out) %> (<%= nights_word(@booking.nights) %>)</td></tr>
+    <tr><th>Гостей</th><td><%= @booking.guests %></td></tr>
+    <tr><th>Контакт</th><td><%= @booking.guest_name %>, <%= @booking.phone %></td></tr>
+    <tr><th>Прибуття</th><td><%= @booking.arrival %><%= ", о #{@booking.arrival_time}" if @booking.arrival_time.present? %></td></tr>
+    <tr><th>Оплата</th><td><%= @booking.payment_method %></td></tr>
+  </table>
+
+  <h3>Вартість</h3>
+  <table class="table breakdown">
+    <tr><td>Проживання: <%= nights_word(@booking.nights) %> × <%= money(@booking.house.price_per_night) %></td><td><%= money(@booking.accommodation_cost) %></td></tr>
+    <% @booking.booking_services.each do |bs| %>
+      <tr><td><%= bs.service.name %> × <%= bs.quantity %> (<%= money(bs.price) %> <%= bs.service.unit %>)</td><td><%= money(bs.amount) %></td></tr>
+    <% end %>
+    <% if @booking.arrival_cost.positive? %>
+      <tr><td><%= @booking.arrival %></td><td><%= money(@booking.arrival_cost) %></td></tr>
+    <% end %>
+    <tr class="sum"><td>Разом</td><td><b><%= money(@booking.total) %></b></td></tr>
+    <% @booking.payments.each do |p| %>
+      <tr><td><%= p.kind %> <%= l(p.paid_on) %> · <%= p.pay_method %><%= " •••• #{p.card_last4}" if p.card_last4 %></td><td>−<%= money(p.amount) %></td></tr>
+    <% end %>
+    <tr class="sum"><td>До сплати</td><td><b><%= money(@booking.due) %></b></td></tr>
+  </table>
+
+  <% if @booking.online_payment_possible? && @booking.payment_method == "Карткою онлайн" %>
+    <p><%= link_to "Внести передоплату #{money(@booking.prepayment_amount)} карткою", new_booking_payment_path(@booking), class: "btn btn-accent" %></p>
+  <% elsif @booking.status == "Заявка" %>
+    <p>Заявку отримано. Менеджер садиби перевірить дати й зателефонує вам. Решту суми можна сплатити на місці.</p>
+  <% end %>
+  <% if @booking.reviewable_by?(current_user) %>
+    <p><%= link_to "Залишити відгук", new_booking_review_path(@booking), class: "btn btn-primary" %></p>
+  <% end %>
+  <p>
+    <%= link_to "На головну", root_path, class: "btn btn-light" %>
+    <% if logged_in? %><%= link_to "Мій кабінет", account_path, class: "btn btn-light" %><% end %>
+  </p>
+</div>

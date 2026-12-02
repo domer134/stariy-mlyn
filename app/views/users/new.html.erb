@@ -1,0 +1,27 @@
+<%# Власний код: форма реєстрації (UC-01) %>
+<% content_for :title, "Реєстрація" %>
+<div class="auth">
+  <div class="card">
+    <h1>Реєстрація</h1>
+    <%= render "shared/errors", record: @user %>
+    <%= form_with model: @user, url: signup_path, class: "form" do |f| %>
+      <label>Ім'я та прізвище <%= f.text_field :name, required: true %></label>
+      <label>Email <%= f.email_field :email, required: true %></label>
+      <label>Телефон <%= f.telephone_field :phone, placeholder: "+380XXXXXXXXX", required: true %></label>
+      <label>Пароль <%= f.password_field :password, required: true %></label>
+      <label>Повторіть пароль <%= f.password_field :password_confirmation, required: true %></label>
+      <p class="muted small">Пароль — щонайменше 8 символів, літери й цифри.</p>
+      <%= f.submit "Зареєструватися", class: "btn btn-primary wide" %>
+    <% end %>
+    <p class="small">Вже маєте обліковий запис? <%= link_to "Увійти", login_path %></p>
+  </div>
+  <div class="card auth-side">
+    <h3>Навіщо реєструватися?</h3>
+    <ul>
+      <li>усі ваші бронювання в одному кабінеті;</li>
+      <li>статуси й сума до сплати;</li>
+      <li>швидше оформлення наступних заявок.</li>
+    </ul>
+    <p class="muted small">Забронювати будинок можна й без реєстрації.</p>
+  </div>
+</div>

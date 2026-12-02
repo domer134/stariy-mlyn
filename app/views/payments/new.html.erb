@@ -1,0 +1,24 @@
+<%# Власний код: форма передоплати карткою; дані картки не зберігаються (FR-8) %>
+<% content_for :title, "Оплата бронювання №#{@booking.id}" %>
+<div class="card narrow">
+  <h1>Передоплата за бронювання №<%= @booking.id %></h1>
+  <p><%= @booking.house.name %>, <%= ua_date(@booking.check_in) %> — <%= ua_date(@booking.check_out) %>.
+     Вартість <%= money(@booking.total) %>, передоплата 30 %: <b class="big-sum"><%= money(@booking.prepayment_amount) %></b></p>
+
+  <%= form_with scope: :card, url: booking_payment_path(@booking), class: "form card-form", data: { turbo: false } do |f| %>
+    <label>Номер картки <%= f.text_field :number, inputmode: "numeric", autocomplete: "cc-number", maxlength: 19,
+                                          placeholder: "0000 0000 0000 0000", required: true, value: nil %></label>
+    <div class="row2">
+      <label>Термін дії <%= f.text_field :expiry, placeholder: "ММ/РР", autocomplete: "cc-exp", maxlength: 5, required: true, value: nil %></label>
+      <label>CVV <%= f.password_field :cvv, inputmode: "numeric", autocomplete: "cc-csc", maxlength: 3, required: true %></label>
+    </div>
+    <label>Ім'я власника <%= f.text_field :holder, autocomplete: "cc-name", placeholder: "IVAN PETRENKO", required: true, value: nil %></label>
+    <%= f.submit "Сплатити #{money(@booking.prepayment_amount)}", class: "btn btn-accent wide" %>
+  <% end %>
+
+  <div class="note">
+    <b>Демонстраційний режим.</b> Кошти не списуються, номер картки й CVV не зберігаються — у базу записуються лише останні 4 цифри.
+    Для перевірки: 4111 1111 1111 1111 — успішна оплата, 4000 0000 0000 0002 — відмова банку.
+  </div>
+  <p><%= link_to "Сплачу пізніше на місці", booking_path(@booking), class: "btn btn-light" %></p>
+</div>

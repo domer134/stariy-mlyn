@@ -1,0 +1,44 @@
+<%# Власний код: календар завантаження — кожен будинок окремим рядком, ніч за ніччю (FR-050) %>
+<% content_for :title, "Календар" %>
+<div class="page-head">
+  <h1>Календар завантаження</h1>
+  <div class="month-switch">
+    <%= link_to "‹", admin_calendar_path(month: (@month << 1).strftime("%Y-%m")), class: "btn btn-light btn-sm" %>
+    <strong><%= month_title(@month) %></strong>
+    <%= link_to "›", admin_calendar_path(month: (@month >> 1).strftime("%Y-%m")), class: "btn btn-light btn-sm" %>
+  </div>
+</div>
+<div class="occupancy-wrap">
+  <table class="occupancy">
+    <tr>
+      <th class="house-col">Будинок</th>
+      <% @days.each do |d| %>
+        <th class="<%= 'weekend' if d.saturday? || d.sunday? %> <%= 'today' if d == Date.current %>"><%= d.day %><br><small><%= l(d, format: "%a") %></small></th>
+      <% end %>
+    </tr>
+    <% @houses.each do |house| %>
+      <tr>
+        <th class="house-col"><%= house.name %><br><small><%= house.capacity %> місць</small></th>
+        <% @days.each do |d| %>
+          <% b = @cells[house.id][d] %>
+          <% if b %>
+            <% starts = b.check_in == d || d == @days.first %>
+            <td class="night <%= ApplicationHelper::STATUS_CLASSES[b.status] %> <%= 'starts' if starts %>" title="<%= "№#{b.id} #{b.guest_name}, #{b.status}" %>">
+              <%= link_to(b.guest_name.split.first, admin_booking_path(b)) if starts %>
+            </td>
+          <% else %>
+            <td class="<%= 'weekend' if d.saturday? || d.sunday? %>">
+              <%= link_to "+", new_admin_booking_path(house_id: house.id, check_in: d, check_out: d + 1), class: "add-night", title: "Нове бронювання" %>
+            </td>
+          <% end %>
+        <% end %>
+      </tr>
+    <% end %>
+  </table>
+</div>
+<div class="legend">
+  <% ApplicationHelper::STATUS_CLASSES.except("Скасовано").each do |status, css| %>
+    <span class="badge <%= css %>"><%= status %></span>
+  <% end %>
+  <span class="muted small">Натисніть «+» у вільній клітинці, щоб додати бронювання.</span>
+</div>

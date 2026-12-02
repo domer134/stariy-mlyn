@@ -1,0 +1,25 @@
+<%# Власний код: бічна панель службової частини; поточний розділ виділено, розділи — за роллю (FR-10) %>
+<% new_requests = Booking.where(status: "Заявка").count %>
+<% new_messages = ContactMessage.fresh.count %>
+<% pending_reviews = Review.pending.count %>
+<nav class="side-nav">
+  <%= link_to admin_root_path, class: ("active" if controller_name == "dashboard") do %>
+    Панель <% if new_requests.positive? %><span class="count"><%= new_requests %></span><% end %>
+  <% end %>
+  <%= link_to "Календар", admin_calendar_path, class: ("active" if controller_name == "calendar") %>
+  <%= link_to "Бронювання", admin_bookings_path, class: ("active" if controller_name.in?(%w[bookings payments])) %>
+  <%= link_to "Будинки", admin_houses_path, class: ("active" if controller_name == "houses") %>
+  <%= link_to "Послуги", admin_services_path, class: ("active" if controller_name == "services") %>
+  <%= link_to admin_reviews_path, class: ("active" if controller_name == "reviews") do %>
+    Відгуки <% if pending_reviews.positive? %><span class="count"><%= pending_reviews %></span><% end %>
+  <% end %>
+  <%= link_to admin_contact_messages_path, class: ("active" if controller_name == "contact_messages") do %>
+    Звернення <% if new_messages.positive? %><span class="count"><%= new_messages %></span><% end %>
+  <% end %>
+  <% if admin? %>
+    <%= link_to "Звіти", admin_reports_path, class: ("active" if controller_name == "reports") %>
+    <%= link_to "Користувачі", admin_users_path, class: ("active" if controller_name == "users") %>
+  <% end %>
+  <%= link_to "← На сайт", root_path %>
+  <%= button_to "Вийти", logout_path, method: :delete, class: "link-button side-logout" %>
+</nav>

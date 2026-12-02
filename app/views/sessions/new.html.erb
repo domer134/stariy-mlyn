@@ -1,0 +1,14 @@
+<%# Власний код: форма входу (UC-02) %>
+<% content_for :title, "Вхід" %>
+<div class="auth">
+  <div class="card">
+    <h1>Вхід</h1>
+    <%= form_with url: login_path, class: "form" do |f| %>
+      <%= hidden_field_tag :back, params[:back] %>
+      <label>Email <%= f.email_field :email, value: params[:email], required: true %></label>
+      <label>Пароль <%= f.password_field :password, required: true %></label>
+      <%= f.submit "Увійти", class: "btn btn-primary wide" %>
+    <% end %>
+    <p class="small">Немає облікового запису? <%= link_to "Зареєструватися", signup_path %></p>
+  </div>
+</div>

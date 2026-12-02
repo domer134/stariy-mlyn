@@ -1,0 +1,30 @@
+<%# Власний код: макет службової панелі з бічною навігацією (UI-010..UI-013) %>
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <title><%= content_for(:title) || "Службова панель" %> · Старий Млин</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="admin">
+    <div class="admin-shell">
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="menu-button">☰ Меню</label>
+      <aside class="admin-side">
+        <%= link_to admin_root_path, class: "logo logo-light" do %><span class="logo-mark">◉</span> Старий <b>Млин</b><% end %>
+        <div class="side-user"><%= current_user.name %> · <%= current_user.role_name %></div>
+        <%= render "admin/shared/nav" %>
+      </aside>
+      <main class="admin-main">
+        <% flash.each do |type, message| %>
+          <div class="flash flash-<%= type %>"><%= message %></div>
+        <% end %>
+        <%= yield %>
+      </main>
+    </div>
+  </body>
+</html>

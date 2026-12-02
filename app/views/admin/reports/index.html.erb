@@ -1,0 +1,38 @@
+<%# Власний код: звіти адміністратора за період (FR-10) %>
+<% content_for :title, "Звіти" %>
+<h1>Звіти</h1>
+<%= form_with url: admin_reports_path, method: :get, class: "search-form search-bar" do |f| %>
+  <label>З <%= f.date_field :from, value: @from %></label>
+  <label>По <%= f.date_field :to, value: @to %></label>
+  <%= f.submit "Показати", class: "btn btn-primary", name: nil %>
+<% end %>
+
+<div class="stats">
+  <div class="stat"><span>Надходження за період</span><b><%= money(@income) %></b></div>
+  <% @income_by_method.each do |way, sum| %>
+    <div class="stat"><span><%= way %></span><b><%= money(sum) %></b></div>
+  <% end %>
+</div>
+
+<div class="cols">
+  <section class="card">
+    <h3>Завантаження будинків</h3>
+    <table class="table">
+      <tr><th>Будинок</th><th>Ночей зайнято</th><th>Завантаження</th></tr>
+      <% @occupancy.each do |house, nights, percent| %>
+        <tr><td><%= house.name %></td><td><%= nights %></td>
+            <td><div class="bar"><span style="width: <%= [percent, 100].min %>%"></span></div> <%= percent %>%</td></tr>
+      <% end %>
+    </table>
+  </section>
+  <section class="card">
+    <h3>Джерела бронювань</h3>
+    <ul class="plain"><% @by_source.sort_by { |_, n| -n }.each do |source, n| %><li><%= source %>: <b><%= n %></b></li><% end %></ul>
+    <h3>Додаткові послуги</h3>
+    <% if @services.empty? %>
+      <p class="muted">У бронюваннях за період послуг немає.</p>
+    <% else %>
+      <ul class="plain"><% @services.sort_by { |_, s| -s }.each do |name, sum| %><li><%= name %>: <b><%= money(sum) %></b></li><% end %></ul>
+    <% end %>
+  </section>
+</div>

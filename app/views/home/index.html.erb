@@ -1,0 +1,37 @@
+<%# Власний код: головна сторінка — пошук вільних дат, будинки, послуги (FR-3) %>
+<section class="hero">
+  <div class="hero-text">
+    <h1>Відпочинок у садибі «Старий Млин»</h1>
+    <p>Два затишні будинки біля річки в Карпатах. Перевірте вільні дати, додайте чан чи лазню і забронюйте онлайн.</p>
+    <%= form_with url: houses_path, method: :get, class: "search-form" do |f| %>
+      <label>Заїзд <%= f.date_field :check_in, value: @check_in, min: Date.current %></label>
+      <label>Виїзд <%= f.date_field :check_out, value: @check_out, min: Date.current + 1 %></label>
+      <label>Гостей <%= f.number_field :guests, value: 2, min: 1, max: 20 %></label>
+      <%= f.submit "Знайти вільні будинки", class: "btn btn-accent", name: nil %>
+    <% end %>
+  </div>
+  <div class="hero-picture"><%= @houses.first ? house_cover(@houses.first) : house_picture(House.new(name: "Садиба", theme: "#2E5E4E")) %></div>
+</section>
+
+<h2>Наші будинки</h2>
+<div class="house-grid">
+  <%= render partial: "shared/house_card", collection: @houses, as: :house %>
+</div>
+
+<h2>Додаткові послуги</h2>
+<div class="service-grid">
+  <% @services.each do |service| %>
+    <div class="card service-card">
+      <h3><%= service.name %></h3>
+      <p class="price"><b><%= money(service.price) %></b> <%= service.unit %></p>
+    </div>
+  <% end %>
+</div>
+<p><%= link_to "Усі послуги й трансфер", services_path %></p>
+
+<h2>Чому гостям у нас добре</h2>
+<div class="features">
+  <div><b>Тиша й природа</b><p>Ліс, річка і гори поруч, до міста — 15 хвилин.</p></div>
+  <div><b>Чесний календар</b><p>Зайнятість будинків оновлюється одразу, разом із Booking.com.</p></div>
+  <div><b>Трансфер</b><p>Зустрінемо на вокзалі Коломиї або в Івано-Франківську.</p></div>
+</div>

@@ -1,0 +1,23 @@
+<%# Власний код: форма зворотного зв'язку (FR-6) %>
+<% content_for :title, "Зворотний зв'язок" %>
+<div class="auth">
+  <div class="card">
+    <h1>Зворотний зв'язок</h1>
+    <%= render "shared/errors", record: @message %>
+    <%= form_with model: @message, url: contact_messages_path, class: "form" do |f| %>
+      <label>Ім'я <%= f.text_field :name, required: true %></label>
+      <div class="row2">
+        <label>Email <%= f.email_field :email, required: true %></label>
+        <label>Телефон (необов'язково) <%= f.telephone_field :phone, placeholder: "+380XXXXXXXXX" %></label>
+      </div>
+      <label>Тема <%= f.select :subject, ContactMessage::SUBJECTS, prompt: "Оберіть тему" %></label>
+      <label>Повідомлення <%= f.text_area :body, rows: 5, required: true, minlength: 10 %></label>
+      <%= f.submit "Надіслати", class: "btn btn-primary wide" %>
+    <% end %>
+  </div>
+  <div class="card auth-side">
+    <h3>Ми відповідаємо</h3>
+    <p>Менеджер садиби відповідає на звернення протягом дня. Відповідь надійде на email, а зареєстрованим гостям — ще й в особистий кабінет.</p>
+    <p class="muted small">Щоб змінити дати бронювання, вкажіть його номер у повідомленні.</p>
+  </div>
+</div>

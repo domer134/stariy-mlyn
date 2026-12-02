@@ -1,0 +1,32 @@
+# Власний код: безперервна інтеграція — тести й перевірка безпеки на кожен push і pull request
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+      - name: Підготовка тестової бази
+        run: bin/rails db:test:prepare
+      - name: Автоматизовані тести
+        run: bin/rails test
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+      - name: Статичний аналіз безпеки (Brakeman)
+        run: bin/brakeman --no-pager

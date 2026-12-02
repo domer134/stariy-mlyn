@@ -1,0 +1,123 @@
+# Власний код: українські переклади дат, чисел і повідомлень валідації
+uk:
+  date:
+    formats:
+      default: "%d.%m.%Y"
+      short: "%-d %b"
+      long: "%-d %B %Y"
+    day_names: [неділя, понеділок, вівторок, середа, четвер, пʼятниця, субота]
+    abbr_day_names: [Нд, Пн, Вт, Ср, Чт, Пт, Сб]
+    month_names: [~, січня, лютого, березня, квітня, травня, червня, липня, серпня, вересня, жовтня, листопада, грудня]
+    abbr_month_names: [~, січ., лют., бер., квіт., трав., черв., лип., серп., вер., жовт., лист., груд.]
+    order:
+      - :day
+      - :month
+      - :year
+  time:
+    formats:
+      default: "%d.%m.%Y %H:%M"
+      short: "%d.%m %H:%M"
+    am: ""
+    pm: ""
+  number:
+    format: { delimiter: " ", separator: ",", precision: 2 }
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: "не може бути порожнім"
+      present: "має бути порожнім"
+      taken: "вже використовується"
+      invalid: "має неправильний формат"
+      inclusion: "має недопустиме значення"
+      confirmation: "не збігається з %{attribute}"
+      too_short: "занадто короткий (мінімум %{count} символів)"
+      too_long: "занадто довгий (максимум %{count} символів)"
+      not_a_number: "має бути числом"
+      not_an_integer: "має бути цілим числом"
+      greater_than: "має бути більше за %{count}"
+      greater_than_or_equal_to: "має бути не менше %{count}"
+      less_than_or_equal_to: "має бути не більше %{count}"
+      required: "має бути вказано"
+      in: "має бути в межах %{count}"
+      less_than: "має бути менше за %{count}"
+      equal_to: "має дорівнювати %{count}"
+      restrict_dependent_destroy:
+        has_many: "Неможливо видалити запис, бо є залежні %{record}"
+  activerecord:
+    errors:
+      messages:
+        record_invalid: "Помилки валідації: %{errors}"
+    models:
+      house: "Будинок"
+      user: "Користувач"
+      booking: "Бронювання"
+      payment: "Оплата"
+      service: "Послуга"
+      booking_service: "Послуга в бронюванні"
+      review: "Відгук"
+      contact_message: "Звернення"
+    attributes:
+      house:
+        name: "Назва"
+        short: "Короткий опис"
+        description: "Опис"
+        capacity: "Кількість місць"
+        bedrooms: "Кількість спалень"
+        area: "Площа"
+        amenities: "Зручності"
+        photos: "Фото"
+        price_per_night: "Ціна за ніч"
+      service:
+        name: "Назва"
+        description: "Опис"
+        price: "Ціна"
+        unit: "Одиниця"
+      booking_service:
+        quantity: "Кількість"
+        price: "Ціна"
+        service_id: "Послуга"
+      review:
+        rating: "Оцінка"
+        body: "Текст відгуку"
+        status: "Статус"
+        booking_id: "Бронювання"
+      contact_message:
+        name: "Ім'я"
+        email: "Email"
+        phone: "Телефон"
+        subject: "Тема"
+        body: "Повідомлення"
+        status: "Статус"
+        reply: "Відповідь"
+      user:
+        name: "Ім'я"
+        email: "Email"
+        phone: "Телефон"
+        password: "Пароль"
+        password_confirmation: "Підтвердження пароля"
+        role: "Роль"
+      booking:
+        house: "Будинок"
+        guest_name: "Ім'я"
+        phone: "Телефон"
+        email: "Email"
+        check_in: "Дата заїзду"
+        check_out: "Дата виїзду"
+        guests: "Кількість гостей"
+        status: "Статус"
+        source: "Джерело"
+        total: "Вартість"
+        comment: "Коментар"
+        arrival: "Спосіб прибуття"
+        arrival_time: "Час прибуття"
+        payment_method: "Спосіб оплати"
+        booking_services: "Послуги"
+      payment:
+        amount: "Сума"
+        paid_on: "Дата оплати"
+        kind: "Тип оплати"
+        pay_method: "Спосіб оплати"
+        card_last4: "Останні цифри картки"
+  helpers:
+    select:
+      prompt: "Оберіть"

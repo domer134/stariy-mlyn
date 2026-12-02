@@ -1,0 +1,74 @@
+<%# Файл згенеровано `rails new`; шапку, повідомлення і підвал написано власноруч %>
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <title><%= content_for(:title) || "Садиба «Старий Млин»" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Старий Млин">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="wrap header-row">
+        <%= link_to root_path, class: "logo" do %>
+          <span class="logo-mark">◉</span> Старий <b>Млин</b>
+        <% end %>
+        <nav class="main-nav">
+          <%= link_to "Будинки", houses_path %>
+          <%= link_to "Послуги", services_path %>
+          <%= link_to "Умови", terms_path %>
+          <%= link_to "Зворотний зв'язок", new_contact_message_path %>
+        </nav>
+        <nav class="user-nav">
+          <% if logged_in? %>
+            <% if staff? %><%= link_to "Службова панель", admin_root_path %><% end %>
+            <%= link_to current_user.name, account_path %>
+            <%= button_to "Вийти", logout_path, method: :delete, class: "link-button" %>
+          <% else %>
+            <%= link_to "Увійти", login_path %>
+            <%= link_to "Реєстрація", signup_path %>
+          <% end %>
+          <%= link_to "Забронювати", houses_path, class: "btn btn-accent" %>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap page">
+      <% flash.each do |type, message| %>
+        <div class="flash flash-<%= type %>"><%= message %></div>
+      <% end %>
+      <%= yield %>
+    </main>
+
+    <footer class="site-footer" id="contacts">
+      <div class="wrap footer-grid">
+        <div>
+          <h4>Садиба «Старий Млин»</h4>
+          <p>Заміський відпочинок у Карпатах: два будинки серед гір, річка й тиша.</p>
+        </div>
+        <div>
+          <h4>Контакти</h4>
+          <p>Телефон: +380 XX XXX XX XX<br>Email: info@stariy-mlyn.test<br>Адреса: Івано-Франківська обл.</p>
+        </div>
+        <div>
+          <h4>Гостям</h4>
+          <p><%= link_to "Умови бронювання", terms_path %><br><%= link_to "Політика конфіденційності", privacy_path %><br><%= link_to "Будинки та вільні дати", houses_path %><br><%= link_to "Написати нам", new_contact_message_path %></p>
+        </div>
+      </div>
+      <div class="wrap copyright">© 2026 Садиба «Старий Млин». Курсова робота з дисципліни «Візуальні сервісно-орієнтовані рішення та фреймворки для їх реалізації».</div>
+    </footer>
+  </body>
+</html>

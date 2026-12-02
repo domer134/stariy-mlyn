@@ -1,0 +1,23 @@
+<%# Власний код: каталог додаткових послуг (FR-3) %>
+<% content_for :title, "Додаткові послуги" %>
+<h1>Додаткові послуги</h1>
+<p class="lead">Послуги можна обрати під час бронювання будинку — їх вартість одразу додається до суми.</p>
+<div class="service-grid">
+  <% @services.each do |service| %>
+    <div class="card service-card">
+      <h3><%= service.name %></h3>
+      <p class="muted"><%= service.description %></p>
+      <p class="price"><b><%= money(service.price) %></b> <%= service.unit %></p>
+    </div>
+  <% end %>
+</div>
+<h2>Трансфер</h2>
+<div class="service-grid">
+  <% Booking::ARRIVALS.each do |name, cost| %>
+    <div class="card service-card">
+      <h3><%= name %></h3>
+      <p class="price"><b><%= cost.zero? ? "безкоштовно" : money(cost) %></b></p>
+    </div>
+  <% end %>
+</div>
+<p><%= link_to "Обрати будинок", houses_path, class: "btn btn-accent" %></p>

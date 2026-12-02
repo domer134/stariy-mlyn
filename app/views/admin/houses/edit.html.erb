@@ -1,0 +1,24 @@
+<%# Власний код: редагування будинку та його фото (FR-2) %>
+<% content_for :title, "Редагувати будинок" %>
+<h1>Редагувати: <%= @house.name %></h1>
+<div class="cols">
+  <section class="card">
+    <%= render "form", house: @house %>
+  </section>
+  <section class="card">
+    <h3>Фото (<%= @house.photos.size %>)</h3>
+    <% if @house.photos.attached? %>
+      <div class="photo-admin">
+        <% @house.photos.each do |photo| %>
+          <figure>
+            <%= image_tag photo, alt: @house.name %>
+            <%= button_to "Видалити", photo_admin_house_path(@house, photo_id: photo.id), method: :delete,
+                          class: "btn btn-light btn-sm", form: { data: { turbo_confirm: "Видалити це фото?" } } %>
+          </figure>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="muted">Фото ще не завантажено — на сайті показується ілюстрація.</p>
+    <% end %>
+  </section>
+</div>

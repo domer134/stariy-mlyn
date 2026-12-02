@@ -1,0 +1,23 @@
+<%# Власний код: публічний календар вільних дат будинку без персональних даних (FR-021, NFR-009) %>
+<div class="calendar">
+  <div class="calendar-head">
+    <%= link_to "‹", house_path(house, month: (month << 1).strftime("%Y-%m")), class: "cal-nav" %>
+    <strong><%= month_title(month) %></strong>
+    <%= link_to "›", house_path(house, month: (month >> 1).strftime("%Y-%m")), class: "cal-nav" %>
+  </div>
+  <table>
+    <tr><% %w[Пн Вт Ср Чт Пт Сб Нд].each do |d| %><th><%= d %></th><% end %></tr>
+    <% month_weeks(month).each do |week| %>
+      <tr>
+        <% week.each do |day| %>
+          <% if day.nil? %>
+            <td></td>
+          <% else %>
+            <td class="<%= 'busy' if busy.include?(day) %> <%= 'past' if day < Date.current %> <%= 'today' if day == Date.current %>"><%= day.day %></td>
+          <% end %>
+        <% end %>
+      </tr>
+    <% end %>
+  </table>
+  <div class="legend"><span class="dot free"></span> вільно <span class="dot busy"></span> зайнято</div>
+</div>

@@ -1,0 +1,8 @@
+#!/bin/bash -e
+# Власний код: перед запуском сервера створює або оновлює базу; порожню базу заповнює демонстраційними даними
+if [[ "$*" == *"rails server"* ]]; then
+  ./bin/rails db:prepare
+  ./bin/rails runner 'exit(House.exists? ? 0 : 1)' || ./bin/rails db:seed
+fi
+
+exec "$@"

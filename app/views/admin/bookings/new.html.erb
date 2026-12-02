@@ -1,0 +1,38 @@
+<%# Власний код: бронювання, створене менеджером за телефоном чи з Booking.com (FR-9) %>
+<% content_for :title, "Нове бронювання" %>
+<h1>Нове бронювання</h1>
+<div class="card narrow">
+  <%= render "shared/errors", record: @booking %>
+  <%= form_with model: @booking, url: admin_bookings_path, class: "form" do |f| %>
+    <div class="row2">
+      <label>Будинок <%= f.collection_select :house_id, House.ordered, :id, :name, prompt: "Оберіть" %></label>
+      <label>Джерело <%= f.select :source, Booking::SOURCES %></label>
+    </div>
+    <div class="row2">
+      <label>Заїзд <%= f.date_field :check_in, required: true %></label>
+      <label>Виїзд <%= f.date_field :check_out, required: true %></label>
+    </div>
+    <div class="row2">
+      <label>Ім'я гостя <%= f.text_field :guest_name, required: true %></label>
+      <label>Телефон <%= f.telephone_field :phone, placeholder: "+380XXXXXXXXX", required: true %></label>
+    </div>
+    <div class="row2">
+      <label>Кількість гостей <%= f.number_field :guests, min: 1 %></label>
+      <label>Вартість, грн (порожньо — розрахувати) <%= f.number_field :total, value: (@booking.total.to_d.zero? ? nil : @booking.total), min: 0, step: 1 %></label>
+    </div>
+    <div class="row2">
+      <label>Прибуття <%= f.select :arrival, Booking::ARRIVALS.keys %></label>
+      <label>Час прибуття <%= f.time_field :arrival_time %></label>
+    </div>
+    <fieldset class="services-pick">
+      <legend>Додаткові послуги</legend>
+      <% @services.each do |service| %>
+        <label class="service-row"><span><%= service.name %> <small class="muted"><%= money(service.price) %> <%= service.unit %></small></span>
+          <%= number_field_tag "services[#{service.id}]", 0, min: 0, max: BookingService::MAX_QUANTITY, class: "qty" %></label>
+      <% end %>
+    </fieldset>
+    <label>Коментар <%= f.text_area :comment, rows: 2 %></label>
+    <%= f.submit "Створити бронювання", class: "btn btn-primary" %>
+    <%= link_to "Скасувати", admin_bookings_path, class: "btn btn-light" %>
+  <% end %>
+</div>

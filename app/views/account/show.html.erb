@@ -1,0 +1,53 @@
+<%# Власний код: особистий кабінет — бронювання, оплати, відгуки та відповіді на звернення (FR-1, FR-5, FR-6) %>
+<% content_for :title, "Особистий кабінет" %>
+<h1>Особистий кабінет</h1>
+<div class="account">
+  <div class="card">
+    <h3><%= current_user.name %></h3>
+    <p><%= current_user.email %><br><%= current_user.phone %></p>
+    <p class="muted small">Роль: <%= current_user.role_name %></p>
+    <p><%= link_to "Написати садибі", new_contact_message_path, class: "btn btn-light btn-sm" %></p>
+  </div>
+  <div class="card">
+    <h3>Мої бронювання</h3>
+    <% if @bookings.empty? %>
+      <p>Бронювань ще немає. <%= link_to "Обрати будинок", houses_path %></p>
+    <% else %>
+      <table class="table">
+        <tr><th>№</th><th>Будинок</th><th>Дати</th><th>Статус</th><th>Вартість</th><th>До сплати</th><th></th></tr>
+        <% @bookings.each do |b| %>
+          <tr>
+            <td><%= link_to b.id, booking_path(b) %></td>
+            <td><%= b.house.name %></td>
+            <td><%= l(b.check_in, format: :short) %> — <%= l(b.check_out, format: :short) %> <%= b.check_in.year %></td>
+            <td><%= status_badge(b.status) %></td>
+            <td><%= money(b.total) %></td>
+            <td><%= b.status == "Скасовано" ? "—" : money(b.due) %></td>
+            <td>
+              <% if b.reviewable_by?(current_user) %>
+                <%= link_to "Залишити відгук", new_booking_review_path(b), class: "btn btn-primary btn-sm" %>
+              <% elsif b.review %>
+                <small class="muted">відгук: <%= b.review.status.downcase %></small>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </table>
+    <% end %>
+
+    <h3>Мої звернення</h3>
+    <% if @messages.empty? %>
+      <p class="muted">Звернень немає.</p>
+    <% else %>
+      <% @messages.each do |m| %>
+        <div class="message">
+          <div><b><%= m.subject %></b> <%= status_badge(m.status) %> <span class="muted small"><%= l(m.created_at, format: :short) %></span></div>
+          <p><%= m.body %></p>
+          <% if m.reply.present? %>
+            <div class="reply"><b>Відповідь садиби:</b> <%= m.reply %></div>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</div>

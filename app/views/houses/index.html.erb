@@ -1,0 +1,35 @@
+<%# Власний код: каталог будинків — пошук вільних дат, фільтри за кількістю гостей і ціною, сортування (FR-3) %>
+<% content_for :title, "Будинки та вільні дати" %>
+<h1>Будинки та вільні дати</h1>
+
+<%= form_with url: houses_path, method: :get, class: "search-form search-bar" do |f| %>
+  <label>Заїзд <%= f.date_field :check_in, value: @check_in, min: Date.current %></label>
+  <label>Виїзд <%= f.date_field :check_out, value: @check_out, min: Date.current + 1 %></label>
+  <label>Гостей <%= f.number_field :guests, value: @guests, min: 1, max: 20 %></label>
+  <label>Ціна до, грн/ніч <%= f.number_field :max_price, value: @max_price, min: 0, step: 100, placeholder: "будь-яка" %></label>
+  <label>Сортування
+    <%= f.select :sort, options_for_select([["Рекомендовані", "position"], ["Дешевші спочатку", "price_asc"],
+                                            ["Дорожчі спочатку", "price_desc"], ["Більше місць", "capacity"]], @sort) %>
+  </label>
+  <%= f.submit "Знайти", class: "btn btn-primary", name: nil %>
+  <% if params.keys.intersect?(%w[check_in guests max_price sort]) %><%= link_to "Скинути", houses_path, class: "btn btn-light" %><% end %>
+<% end %>
+
+<% if @houses.empty? %>
+  <p class="result-line">За такими умовами будинків не знайдено. Спробуйте змінити кількість гостей або ціну.</p>
+<% elsif @nights %>
+  <p class="result-line">
+    <%= ua_date(@check_in) %> — <%= ua_date(@check_out) %>, <%= nights_word(@nights) %>, гостей: <%= @guests %>.
+    Вільних будинків: <b><%= @free.size %></b> з <%= @houses.size %>.
+  </p>
+  <% query = { check_in: @check_in, check_out: @check_out, guests: @guests } %>
+  <div class="house-grid">
+    <%= render partial: "shared/house_card", collection: @free, as: :house, locals: { nights: @nights, free: true, query: query } %>
+    <%= render partial: "shared/house_card", collection: @busy, as: :house, locals: { nights: @nights, free: false, query: {} } %>
+  </div>
+<% else %>
+  <p class="result-line">Знайдено будинків: <b><%= @houses.size %></b>. Вкажіть дати, щоб побачити вільні.</p>
+  <div class="house-grid">
+    <%= render partial: "shared/house_card", collection: @houses, as: :house, locals: { query: { guests: @guests } } %>
+  </div>
+<% end %>

@@ -1,0 +1,30 @@
+<%# Власний код: картка будинку в каталозі — фото, характеристики, рейтинг, ціна (FR-3) %>
+<% query = local_assigns[:query] || {} %>
+<div class="house-card">
+  <%= link_to house_path(house, query) do %><%= house_cover(house) %><% end %>
+  <div class="house-body">
+    <h3><%= link_to house.name, house_path(house, query) %></h3>
+    <% if (rating = house.average_rating) %>
+      <div class="rating-line"><%= stars(rating) %> <%= rating %> · відгуків: <%= house.reviews.published.count %></div>
+    <% end %>
+    <p class="muted"><%= house.short %></p>
+    <div class="house-facts">
+      <span>до <%= house.capacity %> гостей</span>
+      <span><%= house.bedrooms %> спал.</span>
+      <% if house.area %><span><%= house.area %> м²</span><% end %>
+      <span><b><%= money(house.price_per_night) %></b> / ніч</span>
+    </div>
+    <% if local_assigns[:nights] %>
+      <div class="house-total">
+        <% if local_assigns[:free] %>
+          За <%= nights_word(nights) %>: <b><%= money(house.price_for(nights)) %></b>
+          <%= link_to "Забронювати", house_path(house, query), class: "btn btn-primary btn-sm" %>
+        <% else %>
+          <span class="out">Зайнятий на ці дати</span>
+        <% end %>
+      </div>
+    <% else %>
+      <%= link_to "Дивитися вільні дати", house_path(house), class: "btn btn-light btn-sm" %>
+    <% end %>
+  </div>
+</div>

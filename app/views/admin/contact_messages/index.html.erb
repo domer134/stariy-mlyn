@@ -1,0 +1,21 @@
+<%# Власний код: звернення відвідувачів (FR-6) %>
+<% content_for :title, "Звернення" %>
+<h1>Звернення</h1>
+<div class="tabs">
+  <%= link_to "Усі (#{@counts.values.sum})", admin_contact_messages_path, class: ("active" unless @status) %>
+  <% ContactMessage::STATUSES.each do |st| %>
+    <%= link_to "#{st} (#{@counts[st].to_i})", admin_contact_messages_path(status: st), class: ("active" if st == @status) %>
+  <% end %>
+</div>
+<table class="table card">
+  <tr><th>Дата</th><th>Від</th><th>Тема</th><th>Статус</th><th></th></tr>
+  <% @messages.each do |m| %>
+    <tr>
+      <td><%= l(m.created_at, format: :short) %></td>
+      <td><%= m.name %><br><small><%= m.email %></small></td>
+      <td><%= m.subject %><br><small class="muted"><%= truncate(m.body, length: 70) %></small></td>
+      <td><%= status_badge(m.status) %></td>
+      <td><%= link_to "Відкрити", admin_contact_message_path(m), class: "btn btn-light btn-sm" %></td>
+    </tr>
+  <% end %>
+</table>

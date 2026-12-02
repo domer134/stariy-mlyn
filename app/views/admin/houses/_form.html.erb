@@ -1,0 +1,24 @@
+<%# Власний код: форма будинку — характеристики, ціна, зручності, фото (FR-2) %>
+<%= render "shared/errors", record: house %>
+<%= form_with model: [:admin, house], class: "form" do |f| %>
+  <div class="row2">
+    <label>Назва <%= f.text_field :name, required: true %></label>
+    <label>Порядок у каталозі <%= f.number_field :position, min: 0 %></label>
+  </div>
+  <label>Короткий опис <%= f.text_field :short, required: true %></label>
+  <div class="row3">
+    <label>Кількість місць <%= f.number_field :capacity, min: 1 %></label>
+    <label>Спалень <%= f.number_field :bedrooms, min: 1 %></label>
+    <label>Площа, м² <%= f.number_field :area, min: 1 %></label>
+  </div>
+  <div class="row2">
+    <label>Ціна за ніч, грн <%= f.number_field :price_per_night, min: 1, step: 1, value: f.object.price_per_night&.to_i %></label>
+    <label>Колір ілюстрації <%= f.color_field :theme %></label>
+  </div>
+  <label>Опис <%= f.text_area :description, rows: 4 %></label>
+  <label>Зручності (кожна з нового рядка) <%= f.text_area :amenities, rows: 4 %></label>
+  <label>Фото (JPG, PNG або WebP, можна кілька) <%= f.file_field :photos, multiple: true, accept: "image/jpeg,image/png,image/webp" %></label>
+  <label class="inline"><%= f.check_box :published %> Показувати на сайті</label>
+  <%= f.submit "Зберегти", class: "btn btn-primary" %>
+  <%= link_to "Скасувати", admin_houses_path, class: "btn btn-light" %>
+<% end %>

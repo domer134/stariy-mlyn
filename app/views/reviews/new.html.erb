@@ -1,0 +1,15 @@
+<%# Власний код: форма відгуку після завершеного проживання (FR-5) %>
+<% content_for :title, "Відгук" %>
+<div class="card narrow">
+  <h1>Відгук про будинок «<%= @booking.house.name %>»</h1>
+  <p class="muted">Проживання <%= ua_date(@booking.check_in) %> — <%= ua_date(@booking.check_out) %>. Відгук з'явиться на сайті після перевірки менеджером.</p>
+  <%= render "shared/errors", record: @review %>
+  <%= form_with model: @review, url: booking_review_path(@booking), class: "form" do |f| %>
+    <label>Оцінка
+      <%= f.select :rating, [["★★★★★ — чудово", 5], ["★★★★ — добре", 4], ["★★★ — нормально", 3], ["★★ — погано", 2], ["★ — дуже погано", 1]] %>
+    </label>
+    <label>Ваші враження <%= f.text_area :body, rows: 5, required: true, minlength: 10, maxlength: 1000 %></label>
+    <%= f.submit "Надіслати відгук", class: "btn btn-primary" %>
+    <%= link_to "Скасувати", account_path, class: "btn btn-light" %>
+  <% end %>
+</div>

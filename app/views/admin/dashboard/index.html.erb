@@ -1,0 +1,54 @@
+<%# Власний код: панель персоналу — нові заявки, заїзди, звернення, відгуки, зайнятість і дохід (FR-9) %>
+<% content_for :title, "Панель" %>
+<h1>Панель</h1>
+<div class="stats">
+  <div class="stat"><span>Нові заявки</span><b><%= @requests.size %></b></div>
+  <div class="stat"><span>Заїзди за 7 днів</span><b><%= @arrivals.size %></b></div>
+  <div class="stat"><span>Виїзди сьогодні</span><b><%= @departures_today %></b></div>
+  <div class="stat"><span>Зайнятість цього місяця</span><b><%= @occupancy %>%</b></div>
+  <div class="stat"><span>Оплати за місяць</span><b><%= money(@income) %></b></div>
+  <%= link_to admin_contact_messages_path(status: "Нове"), class: "stat" do %><span>Нові звернення</span><b><%= @new_messages %></b><% end %>
+  <%= link_to admin_reviews_path, class: "stat" do %><span>Відгуки на модерації</span><b><%= @pending_reviews %></b><% end %>
+</div>
+
+<div class="cols">
+  <section class="card">
+    <h3>Нові заявки з сайту</h3>
+    <% if @requests.empty? %>
+      <p class="muted">Нових заявок немає.</p>
+    <% else %>
+      <table class="table">
+        <tr><th>№</th><th>Гість</th><th>Будинок</th><th>Дати</th><th>Сума</th><th></th></tr>
+        <% @requests.each do |b| %>
+          <tr>
+            <td><%= b.id %></td>
+            <td><%= b.guest_name %><br><small><%= b.phone %></small></td>
+            <td><%= b.house.name %></td>
+            <td><%= l(b.check_in, format: :short) %> — <%= l(b.check_out, format: :short) %></td>
+            <td><%= money(b.total) %></td>
+            <td><%= link_to "Відкрити", admin_booking_path(b), class: "btn btn-light btn-sm" %></td>
+          </tr>
+        <% end %>
+      </table>
+    <% end %>
+  </section>
+
+  <section class="card">
+    <h3>Найближчі заїзди</h3>
+    <% if @arrivals.empty? %>
+      <p class="muted">Заїздів на тиждень немає.</p>
+    <% else %>
+      <ul class="plain">
+        <% @arrivals.each do |b| %>
+          <li><b><%= l(b.check_in, format: :short) %></b> · <%= b.house.name %> · <%= link_to b.guest_name, admin_booking_path(b) %> <%= status_badge(b.status) %></li>
+        <% end %>
+      </ul>
+    <% end %>
+    <h3>Джерела бронювань цього місяця</h3>
+    <ul class="plain">
+      <% @by_source.sort_by { |_, n| -n }.each do |source, n| %>
+        <li><%= source %>: <b><%= n %></b></li>
+      <% end %>
+    </ul>
+  </section>
+</div>

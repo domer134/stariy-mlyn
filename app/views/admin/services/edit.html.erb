@@ -1,0 +1,4 @@
+<%# Власний код: редагування послуги (FR-2) %>
+<% content_for :title, "Редагувати послугу" %>
+<h1>Редагувати: <%= @service.name %></h1>
+<div class="card narrow"><%= render "form", service: @service %></div>

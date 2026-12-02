@@ -1,0 +1,27 @@
+<%# Власний код: звернення і відповідь персоналу (FR-6) %>
+<% content_for :title, "Звернення" %>
+<div class="page-head">
+  <h1><%= @message.subject %> <%= status_badge(@message.status) %></h1>
+  <%= link_to "← До списку", admin_contact_messages_path, class: "btn btn-light" %>
+</div>
+<div class="card narrow">
+  <table class="details">
+    <tr><th>Від</th><td><%= @message.name %>, <%= @message.email %> <%= @message.phone %></td></tr>
+    <tr><th>Обліковий запис</th><td><%= @message.user ? "так (відповідь з'явиться в кабінеті)" : "без реєстрації" %></td></tr>
+    <tr><th>Надіслано</th><td><%= l(@message.created_at) %></td></tr>
+  </table>
+  <p class="quote"><%= @message.body %></p>
+
+  <% if @message.reply.present? %>
+    <div class="reply"><b>Відповідь (<%= @message.replied_by&.name %>, <%= l(@message.replied_at, format: :short) %>):</b> <%= @message.reply %></div>
+  <% end %>
+
+  <% unless @message.status == "Закрито" %>
+    <%= render "shared/errors", record: @message %>
+    <%= form_with model: @message, url: admin_contact_message_path(@message), method: :patch, class: "form" do |f| %>
+      <label>Відповідь <%= f.text_area :reply, rows: 4, required: true %></label>
+      <%= f.submit "Надіслати відповідь", class: "btn btn-primary" %>
+      <%= f.submit "Закрити без відповіді", name: "close", class: "btn btn-light", formnovalidate: true %>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,26 @@
+<%# Власний код: модерація відгуків (FR-5) %>
+<% content_for :title, "Відгуки" %>
+<h1>Відгуки</h1>
+<div class="tabs">
+  <% Review::STATUSES.each do |st| %>
+    <%= link_to "#{st} (#{@counts[st].to_i})", admin_reviews_path(status: st), class: ("active" if st == @status) %>
+  <% end %>
+</div>
+<% if @reviews.empty? %>
+  <p class="muted card">Відгуків зі статусом «<%= @status %>» немає.</p>
+<% end %>
+<% @reviews.each do |review| %>
+  <div class="card review">
+    <div><%= stars(review.rating) %> <b><%= review.user.name %></b> · <%= review.house.name %>
+      · бронювання <%= link_to "№#{review.booking_id}", admin_booking_path(review.booking_id) %>
+      <span class="muted small"><%= l(review.created_at, format: :short) %></span></div>
+    <p><%= review.body %></p>
+    <div class="actions">
+      <% (Review::STATUSES - [review.status]).each do |st| %>
+        <%= button_to (st == "Опубліковано" ? "Опублікувати" : st == "Відхилено" ? "Відхилити" : "Повернути на модерацію"),
+                      admin_review_path(review), method: :patch, params: { review: { status: st } },
+                      class: "btn btn-sm #{st == 'Опубліковано' ? 'btn-primary' : 'btn-light'}" %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

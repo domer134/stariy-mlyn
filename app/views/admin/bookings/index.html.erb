@@ -1,0 +1,34 @@
+<%# Власний код: список бронювань з фільтром за статусом і пошуком клієнта (FR-051, FR-052) %>
+<% content_for :title, "Бронювання" %>
+<div class="page-head">
+  <h1>Бронювання</h1>
+  <%= link_to "+ Нове бронювання", new_admin_booking_path, class: "btn btn-primary" %>
+</div>
+<div class="tabs">
+  <%= link_to "Усі (#{@counts.values.sum})", admin_bookings_path(q: params[:q]), class: ("active" unless @status) %>
+  <% Booking::STATUSES.each do |status| %>
+    <%= link_to "#{status} (#{@counts[status].to_i})", admin_bookings_path(status: status, q: params[:q]), class: ("active" if @status == status) %>
+  <% end %>
+</div>
+<%= form_with url: admin_bookings_path, method: :get, class: "inline-search" do |f| %>
+  <%= hidden_field_tag :status, @status %>
+  <%= f.search_field :q, value: params[:q], placeholder: "Прізвище або телефон клієнта" %>
+  <%= f.submit "Знайти", class: "btn btn-light", name: nil %>
+<% end %>
+<table class="table card">
+  <tr><th>№</th><th>Будинок</th><th>Гість</th><th>Дати</th><th>Гостей</th><th>Джерело</th><th>Статус</th><th>Вартість</th><th>Сплачено</th></tr>
+  <% @bookings.each do |b| %>
+    <tr>
+      <td><%= link_to b.id, admin_booking_path(b) %></td>
+      <td><%= b.house.name %></td>
+      <td><%= link_to b.guest_name, admin_booking_path(b) %><br><small><%= b.phone %></small></td>
+      <td><%= l(b.check_in, format: :short) %> — <%= l(b.check_out, format: :short) %><br><small><%= nights_word(b.nights) %></small></td>
+      <td><%= b.guests %></td>
+      <td><%= b.source %></td>
+      <td><%= status_badge(b.status) %></td>
+      <td><%= money(b.total) %></td>
+      <td><%= money(b.paid) %></td>
+    </tr>
+  <% end %>
+</table>
+<% if @bookings.empty? %><p class="muted">Нічого не знайдено.</p><% end %>

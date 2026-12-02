@@ -1,0 +1,25 @@
+<%# Власний код: користувачі та ролі (FR-053) %>
+<% content_for :title, "Користувачі" %>
+<h1>Користувачі</h1>
+<table class="table card">
+  <tr><th>Ім'я</th><th>Email</th><th>Телефон</th><th>Бронювань</th><th>Зареєстрований</th><th>Роль</th></tr>
+  <% @users.each do |u| %>
+    <tr>
+      <td><%= u.name %><%= " (ви)" if u == current_user %></td>
+      <td><%= u.email %></td>
+      <td><%= u.phone %></td>
+      <td><%= u.bookings.count %></td>
+      <td><%= l(u.created_at.to_date) %></td>
+      <td>
+        <% if u == current_user %>
+          <span class="badge st-confirmed"><%= u.role_name %></span>
+        <% else %>
+          <%= form_with model: u, url: admin_user_path(u), class: "role-form" do |f| %>
+            <%= f.select :role, User::ROLES.invert %>
+            <%= f.submit "Змінити", class: "btn btn-light btn-sm" %>
+          <% end %>
+        <% end %>
+      </td>
+    </tr>
+  <% end %>
+</table>
